@@ -14,6 +14,10 @@ public class ArmControl : MonoBehaviour
     public ArticulationBody wrist_yaw;
     public ArticulationBody wrist_pitch;
 
+    [Header("Gripper")]
+    public ArticulationBody left_claw;
+    public ArticulationBody right_claw;
+
     [Header("Target")]
     public Transform target;
 
@@ -23,6 +27,12 @@ public class ArmControl : MonoBehaviour
     public Key forwardKey = Key.W;
     public Key backwardKey = Key.S;
     public Key changeJointKey = Key.A;
+
+    [Header("Gripper Settings")]
+    public float clawSpeed = 100f;
+    public float clawLowerLimit = -27f;
+    public float clawUpperLimit = 27f;
+    public float clawDamping = 20f;
 
     List<ArticulationBody> joints = new();
     List<float> segmentLength = new();
@@ -65,7 +75,37 @@ public class ArmControl : MonoBehaviour
             joints[i].xDrive = drive;
         }
 
+        left_claw = GameObject.Find("Arm_Left_Claw").GetComponent<ArticulationBody>();
+        right_claw = GameObject.Find("Arm_Right_Claw").GetComponent<ArticulationBody>();
+        ConfigureClaw(left_claw);
+        ConfigureClaw(right_claw);
+
         currentJointIndex = 0;
+    }
+
+    void ConfigureClaw(ArticulationBody claw)
+    {
+        claw.jointType = ArticulationJointType.RevoluteJoint;
+        claw.twistLock = ArticulationDofLock.LimitedMotion;
+
+        ArticulationDrive drive = claw.xDrive;
+        drive.lowerLimit = clawLowerLimit;
+        drive.upperLimit = clawUpperLimit;
+        drive.damping = clawDamping;
+        drive.driveType = ArticulationDriveType.Velocity;
+        claw.xDrive = drive;
+    }
+
+    void SetActiveControlVelocity(float velocity)
+    {
+        if (currentJointIndex == joints.Count)
+        {
+            left_claw.SetDriveTargetVelocity(ArticulationDriveAxis.X, velocity);
+            right_claw.SetDriveTargetVelocity(ArticulationDriveAxis.X, velocity);
+            return;
+        }
+
+        joints[currentJointIndex].SetDriveTargetVelocity(ArticulationDriveAxis.X, velocity);
     }
 
     float NormalizeAngle(float angle)
@@ -114,14 +154,13 @@ public class ArmControl : MonoBehaviour
 
     void ManualDrive()
     {
-        ArticulationBody currentJoint = joints[currentJointIndex];
-
         if (Keyboard.current == null) return;
 
         if (Keyboard.current[changeJointKey].wasPressedThisFrame)
         {
-            currentJoint.SetDriveTargetVelocity(ArticulationDriveAxis.X, 0);
-            if (currentJointIndex == joints.Count - 1)
+            SetActiveControlVelocity(0f);
+
+            if (currentJointIndex >= joints.Count)
             {
                 currentJointIndex = 0;
             }
@@ -129,19 +168,35 @@ public class ArmControl : MonoBehaviour
             {
                 currentJointIndex++;
             }
+
+            if (currentJointIndex == joints.Count)
+            {
+                Debug.Log("Manual control selected: Gripper (Left & Right Claw)");
+            }
+            else
+            {
+                Debug.Log("Manual control selected: " + joints[currentJointIndex].name);
+            }
+            return;
         }
 
-        else if (Keyboard.current[forwardKey].isPressed)
+        float speed = articulationSpeed;
+        if (currentJointIndex == joints.Count)
         {
-            currentJoint.SetDriveTargetVelocity(ArticulationDriveAxis.X, articulationSpeed);
+            speed = clawSpeed;
+        }
+
+        if (Keyboard.current[forwardKey].isPressed)
+        {
+            SetActiveControlVelocity(speed);
         }
         else if (Keyboard.current[backwardKey].isPressed)
         {
-            currentJoint.SetDriveTargetVelocity(ArticulationDriveAxis.X, -articulationSpeed);
+            SetActiveControlVelocity(-speed);
         }
         else
         {
-            currentJoint.SetDriveTargetVelocity(ArticulationDriveAxis.X, 0);
+            SetActiveControlVelocity(0f);
         }
     }
 }

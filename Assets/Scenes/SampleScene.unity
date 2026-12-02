@@ -206,7 +206,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.075978614, z: -0, w: 0.99710953}
-  m_LocalPosition: {x: 3.45, y: 11.98, z: -23.23}
+  m_LocalPosition: {x: 2.15, y: 8.39, z: -25.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -444,6 +444,7 @@ GameObject:
   - component: {fileID: 1112333953}
   - component: {fileID: 1112333952}
   - component: {fileID: 1112333951}
+  - component: {fileID: 1112333954}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -544,6 +545,33 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1112333949}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!54 &1112333954
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1112333949}
+  serializedVersion: 5
+  m_Mass: 0.1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 2
 --- !u!1 &1587034282
 GameObject:
   m_ObjectHideFlags: 1
@@ -686,6 +714,7 @@ GameObject:
   - component: {fileID: 1859076615809844771}
   - component: {fileID: 1602316748777354148}
   - component: {fileID: 1911809863716211595}
+  - component: {fileID: 1911809863716211596}
   m_Layer: 0
   m_Name: Arm_Right_Claw
   m_TagString: Untagged
@@ -782,6 +811,28 @@ ArticulationBody:
   m_Immovable: 0
   m_UseGravity: 0
   m_CollisionDetectionMode: 1
+--- !u!64 &1911809863716211596
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795660603963753484}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4319281876731104600, guid: 0ca2298316d97a042b4f5ed5b57caed5, type: 3}
 --- !u!33 &1990319467637322760
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -1221,6 +1272,7 @@ GameObject:
   - component: {fileID: 2298384945417222873}
   - component: {fileID: 7548320808620138039}
   - component: {fileID: 7548320808620138040}
+  - component: {fileID: 7548320808620138041}
   m_Layer: 0
   m_Name: Arm_Left_Claw
   m_TagString: Untagged
@@ -1334,13 +1386,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59ff5db20a5c0c842b64c1c01fc9ce7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfosArticulations
-  afficherInfos: 1
-  scaleFactor: 5
-  shoulder_yaw: {fileID: 2138378034098621966}
-  shoulder_pitch: {fileID: 4787476603198924690}
-  elbow: {fileID: 8442788830567829515}
-  wrist_yaw: {fileID: 2011470232446949434}
-  wrist_pitch: {fileID: 3426323205296504085}
 --- !u!1 &7255369639260634588
 GameObject:
   m_ObjectHideFlags: 0
@@ -1353,6 +1398,7 @@ GameObject:
   - component: {fileID: 7352599013981621800}
   - component: {fileID: 5962420276491387847}
   - component: {fileID: 7352599013981621801}
+  - component: {fileID: 7352599013981621802}
   m_Layer: 0
   m_Name: Arm_Wrist_Pitch
   m_TagString: Untagged
@@ -1434,6 +1480,27 @@ ArticulationBody:
   m_Immovable: 0
   m_UseGravity: 0
   m_CollisionDetectionMode: 0
+--- !u!65 &7352599013981621802
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7255369639260634588}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.030198649, y: 0.008689773, z: 0.028989216}
+  m_Center: {x: -0.00000025425106, y: 0.0000053425383, z: 0.009117339}
 --- !u!4 &7527061757121283067
 Transform:
   m_ObjectHideFlags: 0
@@ -1565,6 +1632,28 @@ ArticulationBody:
   m_Immovable: 0
   m_UseGravity: 0
   m_CollisionDetectionMode: 1
+--- !u!64 &7548320808620138041
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6612815121072073732}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 3126335150392236143, guid: 0ca2298316d97a042b4f5ed5b57caed5, type: 3}
 --- !u!23 &7690004091249672735
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1917,12 +2006,18 @@ MonoBehaviour:
   elbow: {fileID: 8442788830567829516}
   wrist_yaw: {fileID: 8841613283001444935}
   wrist_pitch: {fileID: 7352599013981621801}
+  left_claw: {fileID: 0}
+  right_claw: {fileID: 0}
   target: {fileID: 1112333950}
   articulationSpeed: 100
-  manual_control: 0
+  manual_control: 1
   forwardKey: 37
   backwardKey: 33
   changeJointKey: 15
+  clawSpeed: 100
+  clawLowerLimit: -27
+  clawUpperLimit: 27
+  clawDamping: 20
 --- !u!4 &8442788830567829515
 Transform:
   m_ObjectHideFlags: 0
