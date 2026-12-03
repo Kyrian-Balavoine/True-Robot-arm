@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "True-Robot-arm.slnx"
+    "dotnet.defaultSolution": "Robot arm.slnx"
 }
