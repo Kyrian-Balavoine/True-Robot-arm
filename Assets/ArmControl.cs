@@ -121,7 +121,7 @@ public class ArmControl : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
         if (!manual_control)
         {
@@ -135,39 +135,44 @@ public class ArmControl : MonoBehaviour
 
     void AutoDrive()
     {
-        
         Vector3 targetPos = target.position;
         Vector3 basePos = shoulder_pitch.transform.position;
-        float targetAngleFromBase = Mathf.Atan2(targetPos.y - basePos.y , targetPos.x - basePos.x);
-        float diffAngle = Mathf.Rad2Deg * targetAngleFromBase - shoulder_yaw.transform.rotation.x;
-        float deltaAngle = (((diffAngle + 180) % 360) + 360) % 360 - 180; // weird operation because C# does not have true modulo
-        print(deltaAngle);
 
-        joints[0].SetDriveTarget(ArticulationDriveAxis.X, joints[0].transform.rotation.x + deltaAngle);
+        // rotating the whole arm toward the target
+        float targetAngle = Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z , targetPos.x - basePos.x);
+        float currentAngle = shoulder_yaw.transform.eulerAngles.y;
+        float deltaAngle = Mathf.DeltaAngle(currentAngle, targetAngle);
+        shoulder_yaw.SetDriveTarget(ArticulationDriveAxis.X, currentAngle + deltaAngle + 90);
+        print((targetAngle, currentAngle, deltaAngle));
 
         float distanceFromPoint = Mathf.Sqrt(Mathf.Pow(targetPos.x - basePos.x, 2) + Mathf.Pow(targetPos.y - basePos.y, 2) + Mathf.Pow(targetPos.z - basePos.z, 2));
 
-        if (distanceFromPoint > armLength)
+        if (distanceFromPoint > segmentLength[1] + segmentLength[2] + segmentLength[3])
         {
-            float angle_shoulder_pitch = Mathf.Atan2(targetPos.y - basePos.y, targetPos.x - basePos.x);
+            float angle_shoulder_pitch = Mathf.Atan2(targetPos.z - basePos.z, targetPos.y - basePos.y);
             angle_shoulder_pitch = NormalizeAngle(Mathf.Rad2Deg * angle_shoulder_pitch);
             joints[1].SetDriveTarget(ArticulationDriveAxis.X, angle_shoulder_pitch);
+            joints[2].SetDriveTarget(ArticulationDriveAxis.X, 0);
+            joints[3].SetDriveTarget(ArticulationDriveAxis.X, 0);
             // print(angle_shoulder_pitch);
         }
         else
         {
             float L1 = segmentLength[1]; // from shoulder to elbow
             float L2 = (float)(segmentLength[2] + segmentLength[3]); // from elbow to wrist pitch
+            float theta = - Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z, targetPos.y - basePos.y);
 
-            float angle_shoulder_pitch = Mathf.Acos((Mathf.Pow(L1, 2) + Mathf.Pow(distanceFromPoint, 2) - Mathf.Pow(L2, 2)) / (2 * L1 * distanceFromPoint));
-            angle_shoulder_pitch = NormalizeAngle(Mathf.Rad2Deg * angle_shoulder_pitch);
+            float angle_shoulder_pitch = Mathf.Rad2Deg * Mathf.Acos((Mathf.Pow(L1, 2) + Mathf.Pow(distanceFromPoint, 2) - Mathf.Pow(L2, 2)) / (2 * L1 * distanceFromPoint));
+            // angle_shoulder_pitch = NormalizeAngle(angle_shoulder_pitch);
 
             // print(angle_shoulder_pitch);
 
-            float angle_elbow = Mathf.Acos((Mathf.Pow(L1, 2) + Mathf.Pow(L2, 2) - Mathf.Pow(distanceFromPoint, 2)) / (2 * L1 * L2));
-            angle_elbow = 180 - NormalizeAngle(Mathf.Rad2Deg * angle_elbow);
+            float angle_elbow = - (180 - Mathf.Rad2Deg * Mathf.Acos((Mathf.Pow(L1, 2) + Mathf.Pow(L2, 2) - Mathf.Pow(distanceFromPoint, 2)) / (2 * L1 * L2)));
+            // angle_elbow = 180 - NormalizeAngle(angle_elbow);
 
-            joints[1].SetDriveTarget(ArticulationDriveAxis.X, angle_shoulder_pitch);
+            print(angle_elbow);
+
+            joints[1].SetDriveTarget(ArticulationDriveAxis.X, angle_shoulder_pitch + theta);
             joints[2].SetDriveTarget(ArticulationDriveAxis.X, angle_elbow);
 
             Vector3 wristPitchPos = wrist_pitch.transform.position;

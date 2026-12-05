@@ -460,13 +460,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1112333949}
   serializedVersion: 2
-  m_LocalRotation: {x: 3.552714e-15, y: -1.3322677e-15, z: 0.108339675, w: 0.994114}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -2.61, y: 8.18, z: -6.31}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 12.439}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1112333951
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1342,7 +1342,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 0.015157109, y: 0.008696567, z: 0.049974702}
   m_Center: {x: 0, y: 0.0000019455333, z: 0.019812947}
