@@ -121,7 +121,7 @@ public class ArmControl : MonoBehaviour
     }
 
     // Update is called once per frame
-    void FixedUpdate()
+    void Update()
     {
         if (!manual_control)
         {
@@ -140,14 +140,15 @@ public class ArmControl : MonoBehaviour
 
         // rotating the whole arm toward the target
         float targetAngle = Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z , targetPos.x - basePos.x);
-        float currentAngle = shoulder_yaw.transform.eulerAngles.y;
-        float deltaAngle = Mathf.DeltaAngle(currentAngle, targetAngle);
-        shoulder_yaw.SetDriveTarget(ArticulationDriveAxis.X, currentAngle + deltaAngle + 90);
-        print((targetAngle, currentAngle, deltaAngle));
+        // float currentAngle = shoulder_yaw.transform.eulerAngles.y;
+        // float deltaAngle = Mathf.DeltaAngle(currentAngle, targetAngle);
+        // float goToAngle = currentAngle + deltaAngle;
+        shoulder_yaw.SetDriveTarget(ArticulationDriveAxis.X, targetAngle);
+        // print((targetAngle, currentAngle, deltaAngle));
 
-        float distanceFromPoint = Mathf.Sqrt(Mathf.Pow(targetPos.x - basePos.x, 2) + Mathf.Pow(targetPos.y - basePos.y, 2) + Mathf.Pow(targetPos.z - basePos.z, 2));
+        float distanceFromPoint = Vector3.Distance(basePos, targetPos);
 
-        if (distanceFromPoint > segmentLength[1] + segmentLength[2] + segmentLength[3])
+        if (distanceFromPoint > armLength)
         {
             float angle_shoulder_pitch = Mathf.Atan2(targetPos.z - basePos.z, targetPos.y - basePos.y);
             angle_shoulder_pitch = NormalizeAngle(Mathf.Rad2Deg * angle_shoulder_pitch);
@@ -160,24 +161,29 @@ public class ArmControl : MonoBehaviour
         {
             float L1 = segmentLength[1]; // from shoulder to elbow
             float L2 = (float)(segmentLength[2] + segmentLength[3]); // from elbow to wrist pitch
-            float theta = - Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z, targetPos.y - basePos.y);
+            float theta =  Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z, targetPos.y - basePos.y); // angle difference from base
 
-            float angle_shoulder_pitch = Mathf.Rad2Deg * Mathf.Acos((Mathf.Pow(L1, 2) + Mathf.Pow(distanceFromPoint, 2) - Mathf.Pow(L2, 2)) / (2 * L1 * distanceFromPoint));
-            // angle_shoulder_pitch = NormalizeAngle(angle_shoulder_pitch);
+            float angle_shoulder_pitch = ComputeSegmentAngle(L1, distanceFromPoint, L2);
+            angle_shoulder_pitch = NormalizeAngle(angle_shoulder_pitch);
 
-            // print(angle_shoulder_pitch);
+            print((theta, angle_shoulder_pitch, theta + angle_shoulder_pitch));
 
-            float angle_elbow = - (180 - Mathf.Rad2Deg * Mathf.Acos((Mathf.Pow(L1, 2) + Mathf.Pow(L2, 2) - Mathf.Pow(distanceFromPoint, 2)) / (2 * L1 * L2)));
-            // angle_elbow = 180 - NormalizeAngle(angle_elbow);
+            float angle_elbow = ComputeSegmentAngle(L1, L2, distanceFromPoint);
+            angle_elbow = NormalizeAngle(angle_elbow);
 
-            print(angle_elbow);
+            // print(angle_elbow);
 
-            joints[1].SetDriveTarget(ArticulationDriveAxis.X, angle_shoulder_pitch + theta);
-            joints[2].SetDriveTarget(ArticulationDriveAxis.X, angle_elbow);
+            joints[1].SetDriveTarget(ArticulationDriveAxis.X, theta + angle_shoulder_pitch );
+            joints[2].SetDriveTarget(ArticulationDriveAxis.X, angle_elbow - 180);
 
             Vector3 wristPitchPos = wrist_pitch.transform.position;
-            float L1bis = Mathf.Sqrt(Mathf.Pow(wristPitchPos.x - basePos.x , 2) + Mathf.Pow(wristPitchPos.y - basePos.y, 2) + Mathf.Pow(wristPitchPos.z - basePos.z, 2)); // from shoulder to wrist pitch
+            float L1bis = Vector3.Distance(basePos, wristPitchPos); // from shoulder to wrist pitch
         }
+    }
+
+    float ComputeSegmentAngle(float length1, float length2, float length3)
+    {
+        return Mathf.Rad2Deg * Mathf.Acos((Mathf.Pow(length1, 2) + Mathf.Pow(length2, 2) - Mathf.Pow(length3, 2)) / (2 * length1 * length2));
     }
 
     void ManualDrive()
@@ -197,7 +203,7 @@ public class ArmControl : MonoBehaviour
                 currentJointIndex++;
             }
 
-            if (currentJointIndex == joints.Count)
+            if (currentJointIndex == joints.Count - 1)
             {
                 Debug.Log("Manual control selected: Gripper (Left & Right Claw)");
             }
