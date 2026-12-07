@@ -43,7 +43,7 @@ public class ArmControl : MonoBehaviour
     float armLength;
 
     int currentJointIndex;
-    List<(int min, int max)> limitList = new() {(-0, 0), (-105, 105), (-130, 130), (-130, 130), (-130, 130)};
+    List<(int min, int max)> limitList = new() { (-0, 0), (-105, 105), (-130, 130), (-130, 130), (-130, 130) };
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -73,7 +73,7 @@ public class ArmControl : MonoBehaviour
                 drive.driveType = ArticulationDriveType.Velocity;
             }
             if (i != 0)
-            {   
+            {
                 joints[i].twistLock = ArticulationDofLock.LimitedMotion;
                 drive.lowerLimit = limitList[i].min;
                 drive.upperLimit = limitList[i].max;
@@ -126,7 +126,7 @@ public class ArmControl : MonoBehaviour
         if (!manual_control)
         {
             AutoDrive();
-        } 
+        }
         else
         {
             ManualDrive();
@@ -139,12 +139,11 @@ public class ArmControl : MonoBehaviour
         Vector3 basePos = shoulder_pitch.transform.position;
 
         // rotating the whole arm toward the target
-        float targetAngle = Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z , targetPos.x - basePos.x);
-        // float currentAngle = shoulder_yaw.transform.eulerAngles.y;
-        // float deltaAngle = Mathf.DeltaAngle(currentAngle, targetAngle);
-        // float goToAngle = currentAngle + deltaAngle;
-        shoulder_yaw.SetDriveTarget(ArticulationDriveAxis.X, targetAngle);
-        // print((targetAngle, currentAngle, deltaAngle));
+        // the shortest signed delta
+        float targetAngle = Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z, targetPos.x - basePos.x);
+        float currentJointAngle = shoulder_yaw.jointPosition[0] * Mathf.Rad2Deg;
+        float deltaAngle = Mathf.DeltaAngle(currentJointAngle, targetAngle);
+        shoulder_yaw.SetDriveTarget(ArticulationDriveAxis.X, currentJointAngle + deltaAngle);
 
         float distanceFromPoint = Vector3.Distance(basePos, targetPos);
 
@@ -161,7 +160,7 @@ public class ArmControl : MonoBehaviour
         {
             float L1 = segmentLength[1]; // from shoulder to elbow
             float L2 = (float)(segmentLength[2] + segmentLength[3]); // from elbow to wrist pitch
-            float theta =  Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z, targetPos.y - basePos.y); // angle difference from base
+            float theta = Mathf.Rad2Deg * Mathf.Atan2(targetPos.z - basePos.z, targetPos.y - basePos.y); // angle difference from base
 
             float angle_shoulder_pitch = ComputeSegmentAngle(L1, distanceFromPoint, L2);
             angle_shoulder_pitch = NormalizeAngle(angle_shoulder_pitch);
@@ -173,7 +172,7 @@ public class ArmControl : MonoBehaviour
 
             // print(angle_elbow);
 
-            joints[1].SetDriveTarget(ArticulationDriveAxis.X, theta + angle_shoulder_pitch );
+            joints[1].SetDriveTarget(ArticulationDriveAxis.X, theta + angle_shoulder_pitch);
             joints[2].SetDriveTarget(ArticulationDriveAxis.X, angle_elbow - 180);
 
             Vector3 wristPitchPos = wrist_pitch.transform.position;
